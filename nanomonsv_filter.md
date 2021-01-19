@@ -2,14 +2,14 @@
 
 ## Quickstart
 
-We have prepared the [in-house script](https://github.com/friend1ws/nanomonsv/blob/master/misc/post_filter.py) for performing the post-filtering process. 
+We have prepared the [in-house script](https://github.com/friend1ws/nanomonsv/blob/master/misc/post_filter.py) for performing the post-filtering process (this may be integrated into nanomonsv commands in the future). 
 
 Usage of this script can be seen as follows:
 ```
 $ python3 misc/post_filter.py -h
 ```
 
-Try with the [example data](https://www.biorxiv.org/content/10.1101/2020.07.22.214262v1):
+Try with the example data from [our paper](https://www.biorxiv.org/content/10.1101/2020.07.22.214262v1):
 ```
 python3 misc/post_filter.py tests/data/example/COLO829.nanomonsv.result.txt COLO829.nanomonsv.result.filt.txt {path_to_GRCh38_reference_genome}
 ```
@@ -36,7 +36,7 @@ Here, we describe the source of duplicates and false positives we are aware of. 
 
 1. Apparent rearrangements that are in fact the same as the insertion in the other record.
 
-   In this case, the breakpoints of the two structural variations share the same chromosomes and directions, and the positions are close together. These are probabily in fact the same SV, but coming from the different source of supporting read clusters (e.g., cluster consisting of soft-clipping reads, or cluster consisting of deletion represented by CIGAR string). In this case, we remove one of the SVs by the following rules in order of priority from the top:
+   In this case, the breakpoints of the two structural variations share the same chromosomes and directions, and the positions are close together. These are probably in fact the same SV, but coming from the different source of supporting read clusters (e.g., cluster consisting of soft-clipping reads, or cluster consisting of deletion represented by CIGAR string). In this case, we remove one of the SVs by the following rules in order of priority from the top:
 
    - The one with the smaller number of supporting reads.
    - The one with the smaller size of inserted sequences.
@@ -47,4 +47,15 @@ Here, we describe the source of duplicates and false positives we are aware of. 
 
    In this case, the two insertions are in fact coming from the same insertion. Sometimes, the alignment tool can split the insertion into two parts. In many cases, nanomonsv can remove the split insertion in the later filtering step. However, occasionally, it seems that nanomonsv sometimes calls both the genuine insertion and the part of the split insertion. Therefore, we filter one insertion (whose insert sequence length is shorter) when two insertions that are in close proximity are called.
 
-3. 
+3. When one non-insertion type SV is part of the other insertion-type SV
+
+   This type of duplication occurs when the inserted sequence comes from the other genomic regions (such as LINE1 transduction type insertions). Around long insertions, alignment tools generate both the soft-clipping supporting reads (which will be clustered and eventually become non-insertion type SV such as translocation), and insertion ('I' in CIGAR string) supporting reads (
+
+   You may find the example by the following command:
+   ```
+   $ grep 584987 misc/example/H2009.nanomonsv.result.txt 
+   ```
+
+4. Insertions and deletions within simple repeat regions. 
+
+   If we could identify insertions and deletions in simple repeat regions (especially repeat expansion events), it would be extremely nice. However, it seems that those in simple repeat regions are not reliable in our feeling. So, currently, we recommend filtering out them. 
