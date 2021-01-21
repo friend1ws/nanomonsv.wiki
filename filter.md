@@ -34,7 +34,7 @@ This will label many records for putative false positives.
 nanomonsv in its current form generates many possible duplicated SVs and possible false positives.
 Here, we describe the source of duplicates and false positives we are aware of. In the future, some of these patterns will be removed as standard in nanomonsv.
 
-1. Apparent rearrangements that are, in fact, the same as the insertion in the other record.
+1. Apparent SVs that are, in fact, the same as an SV in the other record.
 
    In this case, the breakpoints of the two structural variations share the same chromosomes and directions, and the positions are close together. These probably represent the same SV, but coming from the different source of supporting read clusters (e.g., cluster consisting of soft-clipping reads, or cluster consisting of deletion represented by CIGAR string). In this case, we remove one of the SVs by the following rules in order of priority from the top:
 
