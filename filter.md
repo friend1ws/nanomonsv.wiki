@@ -11,7 +11,7 @@ $ python3 misc/post_filter.py -h
 
 Try with the example data from [our paper](https://www.biorxiv.org/content/10.1101/2020.07.22.214262v1):
 ```
-python3 misc/post_filter.py tests/data/example/COLO829.nanomonsv.result.txt COLO829.nanomonsv.result.filt.txt {path_to_GRCh38_reference_genome}
+python3 misc/post_filter.py misc/example/COLO829.nanomonsv.result.txt COLO829.nanomonsv.result.filt.txt {path_to_GRCh38_reference_genome}
 ```
 
 In fact, one of the most effective ways is to remove insertions and deletions confined in simple repeat regions.
@@ -24,7 +24,7 @@ tabix -p bed simpleRepeat.bed.gz
 ```
 Then, 
 ```
-python3 misc/post_filter.py tests/data/example/COLO829.nanomonsv.result.txt COLO829.nanomonsv.result.filt.txt {path_to_GRCh38_reference_genome} --simple_repeat_bed simpleRepeat.bed.gz
+python3 misc/post_filter.py misc/example/COLO829.nanomonsv.result.txt COLO829.nanomonsv.result.filt.txt {path_to_GRCh38_reference_genome} --simple_repeat_bed simpleRepeat.bed.gz
 ```
 This will label many records for putative false positives.
 
