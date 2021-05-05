@@ -34,7 +34,5 @@ From version 0.4.0, nanomonsv get command performs several basic filtering. Here
    We believe many users use the reference genome that contains the decoy sequences as we do. In these cases, many SVs involving decoy sequences are detected from nanomonsv. However, there is little evidence that these are correct ones, and we currently recommend filtering these out.
     
 
-
-4. Insertions and deletions within simple repeat regions. 
-
-   If we could identify insertions and deletions in simple repeat regions (especially repeat expansion events), it would be extremely nice. However, it seems that those in simple repeat regions are not reliable in our feeling. So, currently, we recommend filtering out them. 
+## About insertions and deletions within simple repeat regions.
+  If we could identify insertions and deletions in simple repeat regions (especially repeat expansion events), it would be extremely nice. However, it seems that those in simple repeat regions are not reliable in our feeling. So, currently, we recommend filtering out them. One way for filtering them is described in [another wiki page]( https://github.com/friend1ws/nanomonsv/wiki/How-to-filter-nanomonsv-result#quickstart)
