@@ -19,11 +19,6 @@ From version 0.4.0, nanomonsv get command performs several basic filtering. Here
 
    This type of duplication occurs when the inserted sequence comes from the other genomic regions (such as LINE1 transduction type insertions). Around long insertions, alignment tools generate both the soft-clipping supporting reads (which will be clustered and eventually become non-insertion type SV such as translocation) and insertion ('I' in CIGAR string) supporting reads (which completely cover the inserted sequence within the alignment). 
 
-   You may find the example by the following command:
-   ```
-   $ grep 584987 misc/example/H2009.nanomonsv.result.txt 
-   ```
-
 4. Insertions or deletions whose size is too small (Too_small_size)
    Currently, nanomonsv focuses on insertions and deletions whose sizes are 100 or larger. Those that do not meet this threshold are basically filtered out at the beginning of the process. But occasionally, some SVs may remain in the final step. Currently, just in case. we do not remove these SVs but mark them. In the future, we would like to lower the size threshold to 50.
 
