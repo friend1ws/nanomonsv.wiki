@@ -1,4 +1,4 @@
-# How to filter nanomonsv results
+# How to filter nanomonsv results (ver. 0.3.0 or before)
 
 ## Quickstart
 
