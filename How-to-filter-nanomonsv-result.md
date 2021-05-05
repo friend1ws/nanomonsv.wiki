@@ -1,3 +1,5 @@
+*This page is for nanomonsv version 0.3.0 or before.*
+
 ## Quickstart
 
 We have prepared the [in-house script](https://github.com/friend1ws/nanomonsv/blob/master/misc/post_filter.py) for performing the post-filtering process (this may be integrated into nanomonsv commands in the future). 
