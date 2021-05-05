@@ -20,12 +20,15 @@ From version 0.4.0, nanomonsv get command performs several basic filtering. Here
    This type of duplication occurs when the inserted sequence comes from the other genomic regions (such as LINE1 transduction type insertions). Around long insertions, alignment tools generate both the soft-clipping supporting reads (which will be clustered and eventually become non-insertion type SV such as translocation) and insertion ('I' in CIGAR string) supporting reads (which completely cover the inserted sequence within the alignment). 
 
 4. Insertions or deletions whose size is too small (Too_small_size)
+
    Currently, nanomonsv focuses on insertions and deletions whose sizes are 100 or larger. Those that do not meet this threshold are basically filtered out at the beginning of the process. But occasionally, some SVs may remain in the final step. Currently, just in case. we do not remove these SVs but mark them. In the future, we would like to lower the size threshold to 50.
 
 5. SVs whose allele frequencies are too low (Too_low_VAF)
+
    In the process of nanomonsv get command, we validate the SV candidates by collecting the reads around the breakpoint of putative SVs and checking whether the putative SV segment sequence (concatenated sequence around the SV breakpoints) exists (then the read is set as a “variant supporting read”) or not (then the read is classified to a “reference read”)  in each read of the tumor and matched control. Variant allele frequencies (VAFs) are measured by the number of variant supporting reads divided by that of the total reads (variant supporting read + reference read). When these VAFs are below the threshold (0.05 by default), then SVs are marked. This method of calculating the VAF may lead to underestimation, especially when one of the cutoff points has higher-order amplification, and we recognize that future improvements may be necessary.
 
 6. SVs where one or both breakpoints are located in decoy sequences (SV_with_decoy)
+
    We believe many users use the reference genome that contains the decoy sequences as we do. In these cases, many SVs involving decoy sequences are detected from nanomonsv. However, there is little evidence that these are correct ones, and we currently recommend filtering these out.
     
 
