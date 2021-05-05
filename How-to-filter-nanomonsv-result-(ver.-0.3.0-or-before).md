@@ -34,7 +34,7 @@ Here, we describe the source of duplicates and false positives we are aware of. 
 
 1. Apparent SVs that are, in fact, the same as an SV in the other record.
 
-   In this case, the breakpoints of the two structural variations share the same chromosomes and directions, and the positions are close together. These probably represent the same SV, but coming from the different source of supporting read clusters (e.g., cluster consisting of soft-clipping reads, or cluster consisting of deletion represented by CIGAR string). In this case, we remove one of the SVs by the following rules in order of priority from the top:
+   In this case, the breakpoints of the two structural variations share the same chromosomes and directions, and the positions are close together. These probably represent the same SV, but coming from different sources of supporting read clusters (e.g., cluster consisting of soft-clipping reads, or cluster consisting of deletion represented by CIGAR string). In this case, we remove one of the SVs by the following rules in order of priority from the top:
 
    - The one with the smaller number of supporting reads.
    - The one with the smaller size of inserted sequences.
@@ -47,7 +47,7 @@ Here, we describe the source of duplicates and false positives we are aware of. 
 
 3. When one non-insertion type SV is part of the other insertion-type SV
 
-   This type of duplication occurs when the inserted sequence comes from the other genomic regions (such as LINE1 transduction type insertions). Around long insertions, alignment tools generate both the soft-clipping supporting reads (which will be clustered and eventually become non-insertion type SV such as translocation), and insertion ('I' in CIGAR string) supporting reads (which completely cover the inserted sequence within the alignment). 
+   This type of duplication occurs when the inserted sequence comes from the other genomic regions (such as LINE1 transduction type insertions). Around long insertions, alignment tools generate both the soft-clipping supporting reads (which will be clustered and eventually become non-insertion type SV such as translocation) and insertion ('I' in CIGAR string) supporting reads (which completely cover the inserted sequence within the alignment). 
 
    You may find the example by the following command:
    ```
