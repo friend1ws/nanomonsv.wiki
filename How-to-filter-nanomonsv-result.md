@@ -24,7 +24,7 @@ tabix -p bed simpleRepeat.bed.gz
 ```
 Then, 
 ```
-python3 misc/post_filter.py misc/example/COLO829.nanomonsv.result.txt COLO829.nanomonsv.result.filt.txt {path_to_GRCh38_reference_genome} --simple_repeat_bed simpleRepeat.bed.gz
+python3 misc/post_filter.py misc/example/v0.3.0/COLO829.nanomonsv.result.txt COLO829.nanomonsv.result.filt.txt {path_to_GRCh38_reference_genome} --simple_repeat_bed simpleRepeat.bed.gz
 ```
 This will label many records for putative false positives.
 
