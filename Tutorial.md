@@ -4,34 +4,29 @@
 
 ### Tumor and matched control data
 
-1. SRA からシーケンスデータをダウンロード
+#### 1. SRA からシーケンスデータをダウンロード
 
-まず、サンプルシーケンスデータを準備します。
+The Oxford Nanopore Sequencing data used in the bioRxiv paper is available through the public sequence repository service (BioProject ID: PRJDB10898):
 
-今回は Sequence Read Archives (SRA) に登録されている以下プロジェクトのデータをダウンロードして使用します。
-
-プロジェクト: https://www.ncbi.nlm.nih.gov/bioproject/PRJDB10898
-
- - [COLO829 (RunID: DRR258589, file size: 55.4GByte)](https://www.ncbi.nlm.nih.gov/sra?LinkName=biosample_sra&from_uid=17049460)
- - [COLO829BL (RunID: DRR258590, file size: 49.7GByte)](https://www.ncbi.nlm.nih.gov/sra?LinkName=biosample_sra&from_uid=17049461)
+ - COLO829: tumor: [COLO829](https://www.ncbi.nlm.nih.gov/sra/DRX248304%5Baccn%5D), control: [COLO829BL](https://www.ncbi.nlm.nih.gov/sra/DRX248305%5Baccn%5D)
 
 SRA に登録されているデータを扱うために [SRA-toolkit](https://github.com/ncbi/sra-tools) というツール群を使用します。
 
-今回はDocker imageを使用して、シーケンスデータをダウンロードします。
+以下コマンドを使用してシーケンスデータをダウンロードします。
 
-その他インストール方法は以下を参照してください。
-https://github.com/ncbi/sra-tools/wiki/01.-Downloading-SRA-Toolkit
-
-以下のコマンドを実行してください。
+COLO829
 ```
-mkdir $PWD/fastq/DRR258589
-docker run -t --rm -v $PWD/fastq:/fastq:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 2 -p -O /fastq DRR258589
-
-mkdir $PWD/fastq/DRR258590
-docker run -t --rm -v $PWD/fastq:/fastq:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 2 -p -O /fastq DRR258590
+mkdir $PWD/fastq/COLO829
+docker run -t --rm -v $PWD/fastq:/fastq:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 6 -p -O /fastq DRR258589
 ```
 
-2. アラインメント
+COLO829BL
+```
+mkdir $PWD/fastq/COLO829BL
+docker run -t --rm -v $PWD/fastq:/fastq:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 6 -p -O /fastq DRR258590
+```
+
+#### 2. アラインメント
 
 以下コマンドを使用してリファレンスをダウンロードします。
 
@@ -40,26 +35,36 @@ wget https://console.cloud.google.com/storage/browser/genomics-public-data/resou
 wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta.fai -O $PWD/reference/Homo_sapiens_assembly38.fasta.fai
 ```
 
-minimap2 によるアラインメントを行います。
+以下のコマンドでは minimap2 によるアラインメントを行った後、samtoolsによるソートを行います。
+
+COLO829
 ```
 mkdir -p $PWD/bam/COLO829/
-minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829/ | samtools view -Shb > $PWD/bam/COLO829/COLO829.unsorted.bam
-```
+singularity exec $PWD/image/minimap2_2.17.sif sh -c \
+  "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829/ \
+  | samtools view -Shb > $PWD/bam/COLO829/COLO829.unsorted.bam"
 
-samtoolsによるソートを行います。
-```
 samtools sort -@ 8 -m 2G $PWD/bam/COLO829/COLO829.unsorted.bam -o $PWD/bam/COLO829/COLO829.bam
 samtools index $PWD/bam/COLO829/COLO829.bam
 ```
 
+COLO829BL
+```
+mkdir -p $PWD/bam/COLO829BL/
+singularity exec $PWD/image/minimap2_2.17.sif sh -c \
+  "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829BL/ \
+  | samtools view -Shb > $PWD/bam/COLO829BL/COLO829BL.unsorted.bam"
+
+samtools sort -@ 8 -m 2G $PWD/bam/COLO829BL/COLO829BL.unsorted.bam -o $PWD/bam/COLO829BL/COLO829BL.bam
+samtools index $PWD/bam/COLO829BL/COLO829BL.bam
+```
+
 不要ファイルを削除します。
 ```
+rm -r $PWD/fastq/
 rm $PWD/bam/COLO829/COLO829.unsorted.bam
-rm -r $PWD/fastq/COLO829/
+rm $PWD/bam/COLO829BL/COLO829BL.unsorted.bam
 ```
-
-COLO829BL も同様にしてアラインメントしてください。
-
 
 ### Control panel
 
@@ -72,12 +77,16 @@ This control panel is made by aligning 30 Nanopore sequencing data to the GRCh38
 
 ## parse stage
 
+COLO829
 ```
 singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
   nanomonsv parse \
     $PWD/bam/COLO829.bam \
     $PWD/output/COLO829/COLO829
+```
 
+COLO829BL
+```
 singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
   nanomonsv parse \
     $PWD/bam/COLO829BL.bam \
