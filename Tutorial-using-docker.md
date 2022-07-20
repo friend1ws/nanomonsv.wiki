@@ -2,64 +2,61 @@
 
 ## Preparation
 
-### Tumor and matched control data
+### Download reference files
 
-1. SRA からシーケンスデータをダウンロード
-
-The Oxford Nanopore Sequencing data used in the bioRxiv paper is available through the public sequence repository service (BioProject ID: PRJDB10898):
-
- - COLO829: tumor: [COLO829](https://www.ncbi.nlm.nih.gov/sra/DRX248304%5Baccn%5D), control: [COLO829BL](https://www.ncbi.nlm.nih.gov/sra/DRX248305%5Baccn%5D)
-
-SRA に登録されているデータを扱うために [SRA-toolkit](https://github.com/ncbi/sra-tools) というツール群を使用します。
-
-以下コマンドを使用してシーケンスデータをダウンロードします。
-
-COLO829
-```
-mkdir $PWD/fastq/COLO829
-docker run -t --rm -v $PWD/fastq:/fastq:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 6 -p -O /fastq DRR258589
-```
-
-COLO829BL
-```
-mkdir $PWD/fastq/COLO829BL
-docker run -t --rm -v $PWD/fastq:/fastq:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 6 -p -O /fastq DRR258590
-```
-
-2. アラインメント
-
-以下コマンドを使用してリファレンスをダウンロードします。
+Use the following command to download the reference.
 
 ```
 wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta -O $PWD/reference/Homo_sapiens_assembly38.fasta
 wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta.fai -O $PWD/reference/Homo_sapiens_assembly38.fasta.fai
 ```
 
-以下のコマンドでは minimap2 によるアラインメントを行った後、samtoolsによるソートを行います。
+### Tumor and matched control data
+
+The Oxford Nanopore Sequencing data used in the bioRxiv paper is available through the public sequence repository service (BioProject ID: PRJDB10898):
+
+ - tumor: [COLO829](https://www.ncbi.nlm.nih.gov/sra/DRX248304%5Baccn%5D)
+ - control: [COLO829BL](https://www.ncbi.nlm.nih.gov/sra/DRX248305%5Baccn%5D)
+
+[SRA-toolkit](https://github.com/ncbi/sra-tools) is a set of tools for working with data registered in the SRA.
+
+Use the following command to download sequence data.
+
+COLO829
+```
+mkdir $PWD/fastq/COLO829
+docker run -t --rm -v $PWD:/work:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 8 -p -O /work/fastq/COLO829 DRR258589
+```
+
+COLO829BL
+```
+mkdir $PWD/fastq/COLO829BL
+docker run -t --rm -v $PWD:/work:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 8 -p -O /work/fastq/COLO829BL DRR258590
+```
+
+Next, alignment with minimap2 and sorting with samtools.
 
 COLO829
 ```
 mkdir -p $PWD/bam/COLO829/
-singularity exec $PWD/image/minimap2_2.17.sif sh -c \
-  "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829/ \
-  | samtools view -Shb > $PWD/bam/COLO829/COLO829.unsorted.bam"
-
-samtools sort -@ 8 -m 2G $PWD/bam/COLO829/COLO829.unsorted.bam -o $PWD/bam/COLO829/COLO829.bam
-samtools index $PWD/bam/COLO829/COLO829.bam
+docker run -t --rm -v $PWD:/work:rw aokad/minimap2:2.17 sh -c \
+  "minimap2 -ax map-ont -t 8 -p 0.1 /work/reference/Homo_sapiens_assembly38.fasta /work/fastq/COLO829/ \
+  | samtools view -Shb > /work/bam/COLO829/COLO829.unsorted.bam && \
+  samtools sort -@ 8 -m 2G /work/bam/COLO829/COLO829.unsorted.bam -o /work/bam/COLO829/COLO829.bam && \
+  samtools index /work/bam/COLO829/COLO829.bam"
 ```
 
 COLO829BL
 ```
 mkdir -p $PWD/bam/COLO829BL/
-singularity exec $PWD/image/minimap2_2.17.sif sh -c \
-  "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829BL/ \
-  | samtools view -Shb > $PWD/bam/COLO829BL/COLO829BL.unsorted.bam"
-
-samtools sort -@ 8 -m 2G $PWD/bam/COLO829BL/COLO829BL.unsorted.bam -o $PWD/bam/COLO829BL/COLO829BL.bam
-samtools index $PWD/bam/COLO829BL/COLO829BL.bam
+docker run -t --rm -v $PWD:/work:rw aokad/minimap2:2.17 sh -c \
+  "minimap2 -ax map-ont -t 8 -p 0.1 /work/reference/Homo_sapiens_assembly38.fasta /work/fastq/COLO829BL/ \
+  | samtools view -Shb > /work/bam/COLO829BL/COLO829BL.unsorted.bam && \
+  samtools sort -@ 8 -m 2G /work/bam/COLO829BL/COLO829BL.unsorted.bam -o /work/bam/COLO829BL/COLO829BL.bam && \
+  samtools index /work/bam/COLO829BL/COLO829BL.bam"
 ```
 
-不要ファイルを削除します。
+Remove temporary files.
 ```
 rm -r $PWD/fastq/
 rm $PWD/bam/COLO829/COLO829.unsorted.bam
@@ -77,35 +74,60 @@ This control panel is made by aligning 30 Nanopore sequencing data to the GRCh38
 
 ## parse stage
 
+This step parses all the supporting reads of putative somatic SVs.
+
 COLO829
 ```
-singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
+docker run -t --rm -v $PWD:/work:rw friend1ws/nanomonsv:v0.5.0 \
   nanomonsv parse \
-    $PWD/bam/COLO829.bam \
-    $PWD/output/COLO829/COLO829
+    /work/bam/COLO829.bam \
+    /work/output/COLO829/COLO829
 ```
 
 COLO829BL
 ```
-singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
+docker run -t --rm -v $PWD:/work:rw friend1ws/nanomonsv:v0.5.0 \
   nanomonsv parse \
-    $PWD/bam/COLO829BL.bam \
-    $PWD/output/COLO829BL/COLO829BL
+    /work/bam/COLO829BL.bam \
+    /work/output/COLO829BL/COLO829BL
+```
+
+After successful completion, you will find supporting reads stratified by deletions, insertions, and rearrangements: 
+
+```
+$PWD/output/
+    |- COLO829/
+    |   |- COLO829.deletion.sorted.bed.gz
+    |   |- COLO829.insertion.sorted.bed.gz
+    |   |- COLO829.rearrangement.sorted.bedpe.gz
+    |   |- COLO829.bp_info.sorted.bed.gz
+    |   |- COLO829.bp_info.sorted.bed.gz.tbi
+    |
+    |- COLO829BL/
+        |- COLO829BL.deletion.sorted.bed.gz
+        |- {output_prefix}.insertion.sorted.bed.gz
+        |- {output_prefix}.rearrangement.sorted.bedpe.gz
+        |- {output_prefix}.bp_info.sorted.bed.gz
+        |- {output_prefix}.bp_info.sorted.bed.gz.tbi
 ```
 
 ## get stage
 
+This step gets the SV result from the parsed supporting reads data obtained above.
+
 ```
-singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
+docker run -t --rm -v $PWD:/work:rw friend1ws/nanomonsv:v0.5.0 \
   nanomonsv \
     get \
-    $PWD/output/COLO829/COLO829 \
-    $PWD/bam/COLO829.bam \
-    $PWD/reference/Homo_sapiens_assembly38.fasta \
-    --control_prefix $PWD/output/COLO829BL/COLO829BL \
-    --control_bam $PWD/output/COLO829BL/COLO829BL.bam \
+    /work/output/COLO829/COLO829 \
+    /work/bam/COLO829.bam \
+    /work/reference/Homo_sapiens_assembly38.fasta \
+    --control_prefix /work/output/COLO829BL/COLO829BL \
+    --control_bam /work/output/COLO829BL/COLO829BL.bam \
     --processes 8 \
     --single_bnd \
     --use_racon \
-    --control_panel_prefix $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control
+    --control_panel_prefix /work/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control
 ```
+
+After successful execution, you will be able to find the result file names as `$PWD/output/COLO829/COLO829.nanomonsv.result.txt`.
