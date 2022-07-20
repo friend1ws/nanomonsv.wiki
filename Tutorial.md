@@ -4,7 +4,7 @@
 
 ### Tumor and matched control data
 
-#### 1. SRA からシーケンスデータをダウンロード
+1. SRA からシーケンスデータをダウンロード
 
 The Oxford Nanopore Sequencing data used in the bioRxiv paper is available through the public sequence repository service (BioProject ID: PRJDB10898):
 
@@ -26,7 +26,7 @@ mkdir $PWD/fastq/COLO829BL
 docker run -t --rm -v $PWD/fastq:/fastq:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 6 -p -O /fastq DRR258590
 ```
 
-#### 2. アラインメント
+2. アラインメント
 
 以下コマンドを使用してリファレンスをダウンロードします。
 
