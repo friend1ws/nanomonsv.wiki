@@ -22,25 +22,13 @@ SRA に登録されているデータを扱うために [SRA-toolkit](https://gi
 その他インストール方法は以下を参照してください。
 https://github.com/ncbi/sra-tools/wiki/01.-Downloading-SRA-Toolkit
 
-docker の場合は以下のコマンドを使用します。
+以下のコマンドを実行してください。
 ```
 mkdir $PWD/fastq/DRR258589
 docker run -t --rm -v $PWD/fastq:/fastq:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 2 -p -O /fastq DRR258589
 
 mkdir $PWD/fastq/DRR258590
 docker run -t --rm -v $PWD/fastq:/fastq:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 2 -p -O /fastq DRR258590
-```
-
-singularity の場合は以下のコマンドを使用します。
-```
-mkdir $PWD/image
-singularity pull $PWD/image/sra-tools_3.0.0.sif docker://ncbi/sra-tools:3.0.0
-
-mkdir $PWD/fastq/DRR258589
-singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 6 -p -O $PWD/fastq DRR258589
-
-mkdir $PWD/fastq/DRR258590
-singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 6 -p -O $PWD/fastq DRR258590
 ```
 
 2. アラインメント
@@ -54,8 +42,6 @@ wget https://console.cloud.google.com/storage/browser/genomics-public-data/resou
 
 minimap2 によるアラインメントを行います。
 ```
-singularity pull $PWD/image/nanomonsv_v0.5.0.sif docker://friend1ws/nanomonsv:v0.5.0
-
 mkdir -p $PWD/bam/COLO829/
 minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829/ | samtools view -Shb > $PWD/bam/COLO829/COLO829.unsorted.bam
 ```
