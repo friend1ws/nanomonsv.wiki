@@ -2,6 +2,12 @@
 
 ## Preparation
 
+### System requirements
+
+ - CPU: 8vCPUs
+ - Memory: (ToDo)GByte RAM
+ - Free space: (ToDo)
+
 ### Download reference files
 
 Use the following command to download the reference.

@@ -2,6 +2,12 @@
 
 ## Preparation
 
+### System requirements
+
+ - CPU: 8vCPUs
+ - Memory: (ToDo)GByte RAM
+ - Free space: (ToDo)
+
 ### Pull singularity images
 
 Use the following command to pull the required singularity images.
