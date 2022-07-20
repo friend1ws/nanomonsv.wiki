@@ -73,8 +73,6 @@ This control panel is made by aligning 30 Nanopore sequencing data to the GRCh38
 ## parse stage
 
 ```
-singularity pull $PWD/image/nanomonsv_v0.5.0.sif docker://friend1ws/nanomonsv:v0.5.0
-
 singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
   nanomonsv parse \
     $PWD/bam/COLO829.bam \
