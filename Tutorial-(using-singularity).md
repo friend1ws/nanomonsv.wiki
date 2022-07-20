@@ -1,0 +1,121 @@
+# Tutorial: using nanomonsv to obtain somatic structural variation
+
+## Preparation
+
+### Pull singularity images
+
+以下コマンドを使用して必要な singularity イメージを取得します。
+```
+mkdir $PWD/image
+singularity pull $PWD/image/sra-tools_3.0.0.sif docker://ncbi/sra-tools:3.0.0
+singularity pull $PWD/image/minimap2_2.17.sif docker://aokad/minimap2:2.17
+singularity pull $PWD/image/nanomonsv_v0.5.0.sif docker://friend1ws/nanomonsv:v0.5.0
+```
+
+### Tumor and matched control data
+
+1. SRA からシーケンスデータをダウンロード
+
+The Oxford Nanopore Sequencing data used in the bioRxiv paper is available through the public sequence repository service (BioProject ID: PRJDB10898):
+
+ - COLO829: tumor: [COLO829](https://www.ncbi.nlm.nih.gov/sra/DRX248304%5Baccn%5D), control: [COLO829BL](https://www.ncbi.nlm.nih.gov/sra/DRX248305%5Baccn%5D)
+
+SRA に登録されているデータを扱うために [SRA-toolkit](https://github.com/ncbi/sra-tools) というツール群を使用します。
+
+以下コマンドを使用してシーケンスデータをダウンロードします。
+
+COLO829
+```
+mkdir $PWD/fastq/COLO829
+singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 6 -p -O $PWD/fastq/COLO829 DRR258589
+```
+
+COLO829BL
+```
+mkdir $PWD/fastq/COLO829BL
+singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 6 -p -O $PWD/fastq/COLO829BL DRR258590
+```
+
+2. アラインメント
+
+以下コマンドを使用してリファレンスをダウンロードします。
+
+```
+wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta -O $PWD/reference/Homo_sapiens_assembly38.fasta
+wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta.fai -O $PWD/reference/Homo_sapiens_assembly38.fasta.fai
+```
+
+以下のコマンドでは minimap2 によるアラインメントを行った後、samtoolsによるソートを行います。
+
+COLO829
+```
+mkdir -p $PWD/bam/COLO829/
+singularity exec $PWD/image/minimap2_2.17.sif sh -c \
+  "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829/ \
+  | samtools view -Shb > $PWD/bam/COLO829/COLO829.unsorted.bam"
+
+samtools sort -@ 8 -m 2G $PWD/bam/COLO829/COLO829.unsorted.bam -o $PWD/bam/COLO829/COLO829.bam
+samtools index $PWD/bam/COLO829/COLO829.bam
+```
+
+COLO829BL
+```
+mkdir -p $PWD/bam/COLO829BL/
+singularity exec $PWD/image/minimap2_2.17.sif sh -c \
+  "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829BL/ \
+  | samtools view -Shb > $PWD/bam/COLO829BL/COLO829BL.unsorted.bam"
+
+samtools sort -@ 8 -m 2G $PWD/bam/COLO829BL/COLO829BL.unsorted.bam -o $PWD/bam/COLO829BL/COLO829BL.bam
+samtools index $PWD/bam/COLO829BL/COLO829BL.bam
+```
+
+不要ファイルを削除します。
+```
+rm -r $PWD/fastq/
+rm $PWD/bam/COLO829/COLO829.unsorted.bam
+rm $PWD/bam/COLO829BL/COLO829BL.unsorted.bam
+```
+
+### Control panel
+
+We prepared a control panel that has been created using the 30 Nanopore sequencing data from the Human Pangenome Reference Consortium, which you can download by the following command:
+```
+wget https://ncc-gap-pub.s3.ap-northeast-1.amazonaws.com/nanomonsv/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz -O $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz
+```
+
+This control panel is made by aligning 30 Nanopore sequencing data to the GRCh38 reference genome (obtained from here) with minimap2 version 2.24. When you use these control panels and publish, do not forget to credit to HPRC!
+
+## parse stage
+
+COLO829
+```
+singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
+  nanomonsv parse \
+    $PWD/bam/COLO829.bam \
+    $PWD/output/COLO829/COLO829
+```
+
+COLO829BL
+```
+singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
+  nanomonsv parse \
+    $PWD/bam/COLO829BL.bam \
+    $PWD/output/COLO829BL/COLO829BL
+```
+
+## get stage
+
+```
+singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
+  nanomonsv \
+    get \
+    $PWD/output/COLO829/COLO829 \
+    $PWD/bam/COLO829.bam \
+    $PWD/reference/Homo_sapiens_assembly38.fasta \
+    --control_prefix $PWD/output/COLO829BL/COLO829BL \
+    --control_bam $PWD/output/COLO829BL/COLO829BL.bam \
+    --processes 8 \
+    --single_bnd \
+    --use_racon \
+    --control_panel_prefix $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control
+```
