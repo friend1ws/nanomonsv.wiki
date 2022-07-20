@@ -7,8 +7,11 @@
 Use the following command to download the reference.
 
 ```
-wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta -O $PWD/reference/Homo_sapiens_assembly38.fasta
-wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta.fai -O $PWD/reference/Homo_sapiens_assembly38.fasta.fai
+mkdir -p $PWD/reference
+wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta \
+  -O $PWD/reference/Homo_sapiens_assembly38.fasta
+wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta.fai \
+  -O $PWD/reference/Homo_sapiens_assembly38.fasta.fai
 ```
 
 ### Tumor and matched control data
@@ -24,14 +27,14 @@ Use the following command to download sequence data.
 
 COLO829
 ```
-mkdir $PWD/fastq/COLO829
-docker run -t --rm -v $PWD:/work:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 8 -p -O /work/fastq/COLO829 DRR258589
+mkdir -p $PWD/fastq/COLO829
+docker run -t --rm -v $PWD:/work:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 8 -O /work/fastq/COLO829 DRR258589
 ```
 
 COLO829BL
 ```
-mkdir $PWD/fastq/COLO829BL
-docker run -t --rm -v $PWD:/work:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 8 -p -O /work/fastq/COLO829BL DRR258590
+mkdir -p $PWD/fastq/COLO829BL
+docker run -t --rm -v $PWD:/work:rw ncbi/sra-tools:3.0.0 fasterq-dump -e 8 -O /work/fastq/COLO829BL DRR258590
 ```
 
 Next, alignment with minimap2 and sorting with samtools.
@@ -67,6 +70,7 @@ rm $PWD/bam/COLO829BL/COLO829BL.unsorted.bam
 
 We prepared a control panel that has been created using the 30 Nanopore sequencing data from the Human Pangenome Reference Consortium, which you can download by the following command:
 ```
+mkdir -p $PWD/control_panel
 wget https://ncc-gap-pub.s3.ap-northeast-1.amazonaws.com/nanomonsv/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz -O $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz
 ```
 
