@@ -101,7 +101,7 @@ COLO829
 ```
 singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
   nanomonsv parse \
-    $PWD/bam/COLO829.bam \
+    $PWD/bam/COLO829/COLO829.bam \
     $PWD/output/COLO829/COLO829
 ```
 
@@ -109,7 +109,7 @@ COLO829BL
 ```
 singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
   nanomonsv parse \
-    $PWD/bam/COLO829BL.bam \
+    $PWD/bam/COLO829BL/COLO829BL.bam \
     $PWD/output/COLO829BL/COLO829BL
 ```
 
