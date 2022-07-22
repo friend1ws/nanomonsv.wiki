@@ -5,8 +5,8 @@
 ### System requirements
 
  - CPU: 8vCPUs
- - Memory: (ToDo)GByte RAM
- - Free space: (ToDo)
+ - Memory: 64GByte RAM
+ - Free space: 500GByte
 
 ### Pull singularity images
 
@@ -60,7 +60,7 @@ COLO829
 ```
 mkdir -p $PWD/bam/COLO829/
 singularity exec $PWD/image/minimap2_2.17.sif sh -c \
-  "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829/ \
+  "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829/DRR258589.fastq \
   | samtools view -Shb > $PWD/bam/COLO829/COLO829.unsorted.bam && \
   samtools sort -@ 8 -m 2G $PWD/bam/COLO829/COLO829.unsorted.bam -o $PWD/bam/COLO829/COLO829.bam && \
   samtools index $PWD/bam/COLO829/COLO829.bam"
@@ -70,7 +70,7 @@ COLO829BL
 ```
 mkdir -p $PWD/bam/COLO829BL/
 singularity exec $PWD/image/minimap2_2.17.sif sh -c \
-  "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829BL/ \
+  "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829BL/DRR258590.fastq \
   | samtools view -Shb > $PWD/bam/COLO829BL/COLO829BL.unsorted.bam && \
   samtools sort -@ 8 -m 2G $PWD/bam/COLO829BL/COLO829BL.unsorted.bam -o $PWD/bam/COLO829BL/COLO829BL.bam && \
   samtools index $PWD/bam/COLO829BL/COLO829BL.bam"
