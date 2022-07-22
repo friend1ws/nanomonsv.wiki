@@ -25,9 +25,9 @@ Use the following command to download the reference.
 
 ```
 mkdir $PWD/reference
-wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta \
+wget https://storage.googleapis.com/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta \
   -O $PWD/reference/Homo_sapiens_assembly38.fasta
-wget https://console.cloud.google.com/storage/browser/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta.fai \
+wget https://storage.googleapis.com/genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.fasta.fai \
   -O $PWD/reference/Homo_sapiens_assembly38.fasta.fai
 ```
 
@@ -89,6 +89,7 @@ We prepared a control panel that has been created using the 30 Nanopore sequenci
 ```
 mkdir -p $PWD/control_panel
 wget https://ncc-gap-pub.s3.ap-northeast-1.amazonaws.com/nanomonsv/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz -O $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz
+tar -xvf $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz
 ```
 
 This control panel is made by aligning 30 Nanopore sequencing data to the GRCh38 reference genome (obtained from here) with minimap2 version 2.24. When you use these control panels and publish, do not forget to credit to HPRC!
@@ -141,14 +142,14 @@ singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
   nanomonsv \
     get \
     $PWD/output/COLO829/COLO829 \
-    $PWD/bam/COLO829.bam \
+    $PWD/bam/COLO829/COLO829.bam \
     $PWD/reference/Homo_sapiens_assembly38.fasta \
     --control_prefix $PWD/output/COLO829BL/COLO829BL \
-    --control_bam $PWD/output/COLO829BL/COLO829BL.bam \
+    --control_bam $PWD/bam/COLO829BL/COLO829BL.bam \
     --processes 8 \
     --single_bnd \
     --use_racon \
-    --control_panel_prefix $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control
+    --control_panel_prefix $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control
 ```
 
 After successful execution, you will be able to find the result file names as `$PWD/output/COLO829/COLO829.nanomonsv.result.txt`.
