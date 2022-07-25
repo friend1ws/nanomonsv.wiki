@@ -5,7 +5,7 @@
 ### System requirements
 
  - CPU: 8vCPUs
- - Memory: 64GByte RAM
+ - Memory: 40GByte RAM
  - Free space: 500GByte
 
 ### Pull singularity images
@@ -42,13 +42,13 @@ The Oxford Nanopore Sequencing data used in the bioRxiv paper is available throu
 
 Use the following command to download sequence data.
 
-COLO829
+COLO829 (14.5Hours)
 ```
 mkdir -p $PWD/fastq/COLO829
 singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/COLO829 DRR258589
 ```
 
-COLO829BL
+COLO829BL (13Hours)
 ```
 mkdir $PWD/fastq/COLO829BL
 singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/COLO829BL DRR258590
@@ -56,7 +56,7 @@ singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/
 
 Next, alignment with minimap2 and sorting with samtools.
 
-COLO829
+COLO829 (6Hours)
 ```
 mkdir -p $PWD/bam/COLO829/
 singularity exec $PWD/image/minimap2_2.17.sif sh -c \
@@ -66,7 +66,7 @@ singularity exec $PWD/image/minimap2_2.17.sif sh -c \
   samtools index $PWD/bam/COLO829/COLO829.bam"
 ```
 
-COLO829BL
+COLO829BL (5Hours)
 ```
 mkdir -p $PWD/bam/COLO829BL/
 singularity exec $PWD/image/minimap2_2.17.sif sh -c \
@@ -98,7 +98,7 @@ This control panel is made by aligning 30 Nanopore sequencing data to the GRCh38
 
 This step parses all the supporting reads of putative somatic SVs.
 
-COLO829
+COLO829 (1Hour)
 ```
 singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
   nanomonsv parse \
@@ -106,7 +106,7 @@ singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
     $PWD/output/COLO829/COLO829
 ```
 
-COLO829BL
+COLO829BL (1Hour)
 ```
 singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
   nanomonsv parse \
@@ -137,6 +137,7 @@ $PWD/output/
 
 This step gets the SV result from the parsed supporting reads data obtained above.
 
+COLO829BL and COLO829BL (1.5Hours)
 ```
 singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
   nanomonsv \
