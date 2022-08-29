@@ -87,8 +87,9 @@ rm $PWD/bam/COLO829BL/COLO829BL.unsorted.bam
 
 We prepared a control panel that has been created using the 30 Nanopore sequencing data from the Human Pangenome Reference Consortium, which you can download by the following command:
 ```
+pip3 install zenodo_get
 mkdir -p $PWD/control_panel
-wget https://ncc-gap-pub.s3.ap-northeast-1.amazonaws.com/nanomonsv/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz -O $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz
+zenodo_get 7017953 -o $PWD/control_panel/
 tar -xvf $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz
 ```
 
