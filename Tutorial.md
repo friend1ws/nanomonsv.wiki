@@ -154,3 +154,28 @@ singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
 ```
 
 After successful execution, you will be able to find the result file names as `$PWD/output/COLO829/COLO829.nanomonsv.result.txt`.
+
+## removing indels within simple repeat
+
+One of the most effective filters is removing insertions and deletions confined in simple repeat regions. For that, the user needs to prepare the bgzip'ed and tabix'ed simple repeat bed file as follows:
+
+```
+wget http://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/simpleRepeat.txt.gz   
+zcat simpleRepeat.txt.gz | cut -f 2-4 | sort -k1,1 -k2,2n -k3,3n > simpleRepeat.bed   
+bgzip -c simpleRepeat.bed > simpleRepeat.bed.gz
+tabix -p bed simpleRepeat.bed.gz 
+```
+
+Then,
+
+```
+wget https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/add_simple_repeat.py
+python3 add_simple_repeat.py $PWD/output/COLO829/COLO829.nanomonsv.result.txt $PWD/output/COLO829/COLO829.nanomonsv.result.filt.txt simpleRepeat.bed.gz
+```
+
+Now, indels confined within simple repeat are labeled as "Simple_repeat" in COLO829.nanomonsv.result.filt.txt file. You can create a file that includes only SVs that passed every filter checks as follows:
+
+```
+head -n 1 COLO829.nanomonsv.result.filt.txt > COLO829.nanomonsv.result.filt.pass.txt
+tail -n +2 COLO829.nanomonsv.result.filt.txt | grep PASS >> COLO829.nanomonsv.result.filt.pass.txt
+```
