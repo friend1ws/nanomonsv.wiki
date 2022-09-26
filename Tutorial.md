@@ -173,7 +173,8 @@ wget https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/add_simpl
 singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
   python3 add_simple_repeat.py \
     $PWD/output/COLO829/COLO829.nanomonsv.result.txt \
-    $PWD/output/COLO829/COLO829.nanomonsv.result.filt.txt simpleRepeat.bed.gz
+    $PWD/output/COLO829/COLO829.nanomonsv.result.filt.txt \
+    simpleRepeat.bed.gz
 ```
 
 Now, indels confined within simple repeat are labeled as "Simple_repeat" in COLO829.nanomonsv.result.filt.txt file. You can create a file that includes only SVs that passed every filter checks as follows:
