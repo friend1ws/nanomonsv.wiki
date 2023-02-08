@@ -18,6 +18,35 @@ However, it would be possible to obtain a longer contig sequence beyond the brea
 thus enabling a more precise understanding of the features SVs.
 
 
+# How to detect and classify single breakend SVs using nanomonsv?
+
+To identify single breakend SVs, please add `--single_bnd` and `--use_racon` options in the get function.
+Please see the [tutorial page](Tutorial#get-stage) for the example. Then, we will obtain the `*.nanomonsv.sbnd.result.txt` result file.
+
+We provided a script ([postprocess_sbnd.sh](https://github.com/friend1ws/nanomonsv/tree/master/misc)) for integrating, classifying, and annotating single breakend SVs.
+```
+wget https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/postprocess_sbnd.sh
+mkdir subscript_postprocess_sbnd
+wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/add_simple_repeat.py
+wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/add_simple_repeat_sbnd.py
+wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/integrate_sbnd.py
+wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/plot_sbnd_vis.R
+```
+
+In the following, we will describe how to execute this script in the setting of the tutorial page.
+First, please create a bgzip'ed and tabix'ed simple repeat bed file (again, please consult the [[tutorial page](Tutorial#removing-indels-within-simple-repeat)]). 
+
+```
+bash subscript_postprocess_sbnd $PWD/output/COLO829/COLO829 $PWD/reference/Homo_sapiens_assembly38.fasta simpleRepeat.bed.gz 
+```
+
+Then, we will get the following result files:
+1. `*.nanomonsv.annot.proc.result.txt`
+1. `*.nanomonsv.sbnd.annot.proc.result.txt`
+1. `*.nanomonsv.sbnd_vis`
+
+
+
 # Algorithm for detecting and classifying single breakend SVs in nanomonsv?
 
 ## Detecting single breakend SVs
@@ -35,10 +64,5 @@ Single breakend SV module for nanomonsv consists of the following four steps.
 
 After removing SVs that share a breakpoint with SVs already detected via Canonical SV module, SVs are basically classified by integrating the alignment of contig sequences to the human reference genome (HG) and the annotation results by RepeatMasker (RM). The right panel shows the typical pattern of an alignment to HG and an annotation result by RM of the contig for each category. L1HS stands for the human LINE-1 (L1) element L1 Homo sapiens (L1Hs).
 
-
-# How to detect and classify single breakend SVs using nanomonsv?
-
-For identification of single breakend SVs, please add `--single_bnd` and `--use_racon` options in the get function.
-Please see the [tutorial page](Tutorial#get-stage) for the example.
 
 
