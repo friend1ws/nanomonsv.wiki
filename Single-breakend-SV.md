@@ -1,10 +1,10 @@
 # What's is Single breakend SV?
 
-Usually, structural variations (SVs) are those in which the coordinate and directions of two breakpoints are identified. 
-However, there are repeat sequences (such as LINE1, telomere, and centromere sequences), for which references have not been well established. 
-When the breakpoints of SVs are in these regions, they are not well represented by the current reference genomes (e.g., GRCh38).
+Usually, structural variations (SVs) are those in which the coordinate and directions of two breakpoints are identified (hereafter, we call them canonical SVs). 
+However, there are repeat sequences (such as LINE1, telomere, and centromere sequences), for which reference　sequences have not been well established. 
+When the breakpoints of SVs are located in these regions, those SVs are not well represented by the current reference genome scheme (e.g., GRCh38).
 
-In order to represent some of these SVs, we propose a class of SVs, which we call single breakend SVs and added nanomonsv a novel function to identify them. Single breakend SVs are characterized by the chromosome (Chr), coordinate (Pos), and direction (Dir) of one breakpoint, as well as the contig sequence beyond the breakpoint (Contig). The example of single breakend SVs (minimal essential representation without any annotations) are as follows: 
+In order to capture and represent some of these SVs, we propose a class of SVs, which we call single breakend SVs, and added a novel functionality (single breakend SV module). Single breakend SVs are characterized by the chromosome (Chr), coordinate (Pos), and direction (Dir) of one breakpoint, as well as the contig sequence beyond the breakpoint (Contig). The example of single breakend SVs (minimal essential representation without any annotations) are as follows: 
 ```
 Chr    Pos       Dir       Contig
 chr1    150776209       +       TGAATGGAATAATCATTGAACGGAATCGTTTCCATCCGATGATGATTCCATTCGATTCCGTTCAATGATTATTCCATTCGAGTCCATTCGA
@@ -14,8 +14,10 @@ chr6    154151473       +       TTCCATTCCATTAAATTTCATTCCATTCCATTC
 ```
 
 Single breakend SVs could be identified even using short-read sequencing data (e.g., by [GRIDSS2](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-021-02423-x)). 
-However, it would be possible to obtain a longer contig sequence beyond the breakpoint, 
+However, it would be possible to obtain a more extended contig sequence beyond the breakpoint, 
 thus enabling a more precise understanding of the features SVs.
+
+One limitation of Single breakend SV module is that it requires that at least one of the breakpoints be located in the region of the established reference genome. Even with this method, SVs in which both breakpoints are in highly ambiguous regions (such as centromere sequences) cannot be detected.
 
 
 # How to detect and classify single breakend SVs using nanomonsv?
@@ -40,10 +42,17 @@ First, please create a bgzip'ed and tabix'ed simple repeat bed file (again, plea
 bash subscript_postprocess_sbnd $PWD/output/COLO829/COLO829 $PWD/reference/Homo_sapiens_assembly38.fasta simpleRepeat.bed.gz 
 ```
 
-Then, we will get the following result files:
-1. `*.nanomonsv.annot.proc.result.txt`
-1. `*.nanomonsv.sbnd.annot.proc.result.txt`
-1. `*.nanomonsv.sbnd_vis`
+This script performs the following procedures: 
+* For each single breakend SV contig sequence, perform alignment to the human reference genome and the annotation results by RepeatMasker.
+* Classification of single breakend SVs based on the above result. 
+* Perform `nanomonsv insert_classify` command
+* Add simple repeat annotation.
+* Generate visualizations of human genome alignment and RepeatMasker of single breakend SV contig sequences.
+
+We will get the following result files:
+1. `*.nanomonsv.annot.proc.result.txt`:The annotation result of canonical SVs. Canonical SVs and LINE1 mediated rearrangement identified by single breakend SV module are included here.
+1. `*.nanomonsv.sbnd.annot.proc.result.txt`: The annotation result of single breakend SVs.
+1. `*.nanomonsv.sbnd_vis`: Directory including visualizations of human genome alignment and RepeatMasker of single breakend SV contig sequences. 
 
 
 
