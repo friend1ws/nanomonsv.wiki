@@ -18,7 +18,7 @@ However, it would be possible to obtain a longer contig sequence beyond the brea
 thus enabling a more precise understanding of the features SVs.
 
 
-# How nanomonsv identifies single breakend SVs?
+# Algorithm for detecting and classifying single breakend SVs in nanomonsv?
 
 ## Detecting single breakend SVs
 
@@ -34,4 +34,11 @@ Single breakend SV module for nanomonsv consists of the following four steps.
 ![Classification_SBND](https://user-images.githubusercontent.com/2521979/217397777-ff88b1ef-7b7c-4e26-9587-4c9fce11365b.png)
 
 After removing SVs that share a breakpoint with SVs already detected via Canonical SV module, SVs are basically classified by integrating the alignment of contig sequences to the human reference genome (HG) and the annotation results by RepeatMasker (RM). The right panel shows the typical pattern of an alignment to HG and an annotation result by RM of the contig for each category. L1HS stands for the human LINE-1 (L1) element L1 Homo sapiens (L1Hs).
+
+
+# How to detect and classify single breakend SVs using nanomonsv?
+
+For identification of single breakend SVs, please add `--single_bnd` and `--use_racon` options in the get function.
+Please see the [tutorial page](Tutorial#get-stage) for the example.
+
 
