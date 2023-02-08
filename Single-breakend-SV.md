@@ -21,8 +21,7 @@ thus enabling a more precise understanding of the features SVs.
 # How nanomonsv identifies single breakend SVs?
 
 ## Detecting single breakend SVs
-
-![](https://github.com/friend1ws/nanomonsv/blob/master/misc/img/Detection_SBND.pdf)
+[Detection_SBND.pdf](https://github.com/friend1ws/nanomonsv/files/10680485/Detection_SBND.pdf)
 
 Single breakend SV module for nanomonsv consists of the following four steps. 
 1. Parsing: the reads putatively supporting single breakend SVs are extracted from both tumor and matched control BAM files using soft clipping information in the CIGAR strings. 
