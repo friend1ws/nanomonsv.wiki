@@ -54,6 +54,15 @@ We will get the following result files:
 1. `*.nanomonsv.sbnd.annot.proc.result.txt`: The annotation result of single breakend SVs.
 1. `*.nanomonsv.sbnd_vis`: Directory including visualizations of human genome alignment and RepeatMasker of single breakend SV contig sequences. 
 
+We recommend removing SVs not tagged with PASS. 
+```
+head -n 1 $PWD/output/COLO829/COLO829.nanomonsv.annot.proc.result.txt > $PWD/output/COLO829/COLO829.nanomonsv.annot.proc.pass.result.txt
+tail -n +2 $PWD/output/COLO829/COLO829.nanomonsv.annot.proc.result.txt | grep PASS >> $PWD/output/COLO829/COLO829.nanomonsv.annot.proc.pass.result.txt
+
+head -n 1 $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.result.txt > $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.pass.result.txt
+tail -n +2 $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.result.txt | grep PASS >> $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.pass.result.txt
+```
+
 
 
 # Algorithm for detecting and classifying single breakend SVs in nanomonsv?
