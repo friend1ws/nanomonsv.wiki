@@ -25,7 +25,7 @@ One limitation of Single breakend SV module is that it requires that at least on
 To identify single breakend SVs, please add `--single_bnd` and `--use_racon` options in the get function.
 Please see the [tutorial page](Tutorial#get-stage) for the example. Then, we will obtain the `*.nanomonsv.sbnd.result.txt` result file.
 
-We provided a script ([postprocess_sbnd.sh](https://github.com/friend1ws/nanomonsv/tree/master/misc)) for integrating, classifying, and annotating single breakend SVs. We assume that users already installed [bwa](https://github.com/lh3/bwa) and [RepeatMasker](https://www.repeatmasker.org/).
+We provided a script ([postprocess_sbnd.sh](https://github.com/friend1ws/nanomonsv/tree/master/misc)) for integrating, classifying, and annotating single breakend SVs. We assume that users already installed [bwa](https://github.com/lh3/bwa) and [RepeatMasker](https://www.repeatmasker.org/). Also, for R script, please install [tidyverse](https://www.tidyverse.org/) and [ggrepel](https://ggrepel.slowkow.com/). 
 ```
 wget https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/postprocess_sbnd.sh
 mkdir subscript_postprocess_sbnd
