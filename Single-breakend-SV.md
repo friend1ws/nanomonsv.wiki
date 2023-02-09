@@ -36,7 +36,7 @@ wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/n
 ```
 
 In the following, we will describe how to execute this script in the setting of the tutorial page.
-First, please create a bgzip'ed and tabix'ed simple repeat bed file (again, please consult the [[tutorial page](Tutorial#removing-indels-within-simple-repeat)]). 
+First, please create a bgzip'ed and tabix'ed simple repeat bed file (again, please consult the [tutorial page](Tutorial#removing-indels-within-simple-repeat)). 
 
 ```
 bash subscript_postprocess_sbnd $PWD/output/COLO829/COLO829 $PWD/reference/Homo_sapiens_assembly38.fasta simpleRepeat.bed.gz 
