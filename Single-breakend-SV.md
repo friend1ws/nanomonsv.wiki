@@ -1,7 +1,7 @@
 # What's is Single breakend SV?
 
 Usually, structural variations (SVs) are those in which the coordinate and directions of two breakpoints are identified (hereafter, we call them canonical SVs). 
-However, there are repeat sequences (such as LINE1, telomere, and centromere sequences), for which reference　sequences have not been well established. 
+However, there are repeat sequences (such as LINE1, telomere, and centromere sequences) for which reference　sequences have not been well established. 
 When the breakpoints of SVs are located in these regions, those SVs are not well represented by the current reference genome scheme (e.g., GRCh38).
 
 In order to capture and represent some of these SVs, we propose a class of SVs, which we call single breakend SVs, and added a novel functionality (single breakend SV module). Single breakend SVs are characterized by the chromosome (Chr), coordinate (Pos), and direction (Dir) of one breakpoint, as well as the contig sequence beyond the breakpoint (Contig). The example of single breakend SVs (minimal essential representation without any annotations) are as follows: 
@@ -25,7 +25,7 @@ One limitation of Single breakend SV module is that it requires that at least on
 To identify single breakend SVs, please add `--single_bnd` and `--use_racon` options in the get function.
 Please see the [tutorial page](Tutorial#get-stage) for the example. Then, we will obtain the `*.nanomonsv.sbnd.result.txt` result file.
 
-We provided a script ([postprocess_sbnd.sh](https://github.com/friend1ws/nanomonsv/tree/master/misc)) for integrating, classifying, and annotating single breakend SVs.
+We provided a script ([postprocess_sbnd.sh](https://github.com/friend1ws/nanomonsv/tree/master/misc)) for integrating, classifying, and annotating single breakend SVs. We assume that users already installed [bwa](https://github.com/lh3/bwa) and [RepeatMasker](https://www.repeatmasker.org/).
 ```
 wget https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/postprocess_sbnd.sh
 mkdir subscript_postprocess_sbnd
@@ -43,16 +43,16 @@ bash subscript_postprocess_sbnd $PWD/output/COLO829/COLO829 $PWD/reference/Homo_
 ```
 
 This script performs the following procedures: 
-* For each single breakend SV contig sequence, perform alignment to the human reference genome and the annotation results by RepeatMasker.
-* Classification of single breakend SVs based on the above result. 
-* Perform `nanomonsv insert_classify` command
-* Add simple repeat annotation.
-* Generate visualizations of human genome alignment and RepeatMasker of single breakend SV contig sequences.
+1. For each single breakend SV contig sequence, perform alignment to the human reference genome and the annotation results by RepeatMasker.
+1. Classification of single breakend SVs based on the above result. 
+1. Perform `nanomonsv insert_classify` command
+1. Add simple repeat annotation.
+1. Generate visualizations of human genome alignment and RepeatMasker of single breakend SV contig sequences.
 
 We will get the following result files:
-1. `*.nanomonsv.annot.proc.result.txt`:The annotation result of canonical SVs. Canonical SVs and LINE1 mediated rearrangement identified by single breakend SV module are included here.
-1. `*.nanomonsv.sbnd.annot.proc.result.txt`: The annotation result of single breakend SVs.
-1. `*.nanomonsv.sbnd_vis`: Directory including visualizations of human genome alignment and RepeatMasker of single breakend SV contig sequences. 
+* `*.nanomonsv.annot.proc.result.txt`:The annotation result of canonical SVs. Canonical SVs and LINE1 mediated rearrangement identified by single breakend SV module are included here.
+* `*.nanomonsv.sbnd.annot.proc.result.txt`: The annotation result of single breakend SVs.
+* `*.nanomonsv.sbnd_vis`: Directory including visualizations of human genome alignment and RepeatMasker of single breakend SV contig sequences. 
 
 We recommend removing SVs not tagged with PASS. 
 ```
@@ -63,7 +63,17 @@ head -n 1 $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.result.txt > $PW
 tail -n +2 $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.result.txt | grep PASS >> $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.pass.result.txt
 ```
 
+## Example of visualizations of single breakend SV contig sequences
 
+LINE1 mediated rearrangement | SVs involving centromere sequence
+---|---
+![chr5,2228238,-,b_664](https://user-images.githubusercontent.com/2521979/217682041-1e27aaae-9379-45d7-99d5-822756f6c83c.png) | ![chr4,180695015,-,b_648](https://user-images.githubusercontent.com/2521979/217682062-9111c760-c16b-4fad-ac63-e0c313408927.png)
+
+The left panel is a typical example of LINE1 mediated rearrangement, where the first portion of the contig sequence matches the LINE1 sequence, and the remaining portion unambiguously matches the human genome sequence distant from the breakpoints. From this panel, we can discern that this SV corresponds to the 1,105 bp deletion (chr5:2,227,133-2,228,237) mediated by the 1,328 bp LINE1 sequence.
+
+The right panel shows the SVs involving centromere sequences, where the contig sequence are annotated as centromere sequences.
+Although ambiguous, the contig sequence is aligned to chromosome 18 (in GRCh38), and the SV is probably an interchromosomal translocation. 
+ 
 
 # Algorithm for detecting and classifying single breakend SVs in nanomonsv?
 
