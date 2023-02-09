@@ -71,8 +71,9 @@ LINE1 mediated rearrangement | SVs involving centromere sequence
 
 The left panel is a typical example of LINE1 mediated rearrangement, where the first portion of the contig sequence matches the LINE1 sequence, and the remaining portion unambiguously matches the human genome sequence distant from the breakpoints. From this panel, we can discern that this SV corresponds to the 1,105 bp deletion (chr5:2,227,133-2,228,237) mediated by the 1,328 bp LINE1 sequence.
 
-The right panel shows the SVs involving centromere sequences, where the contig sequence are annotated as centromere sequences.
-Although ambiguous, the contig sequence is aligned to chromosome 18 (in GRCh38), and the SV is probably an interchromosomal translocation. 
+The right panel shows the SVs involving centromere sequences, where the contig sequence is annotated as centromere sequences.
+The breakpoint is located at chr4, and the contig sequence is, although ambiguous, aligned to chromosome 18 (in GRCh38).
+Therefore, the SV is probably an interchromosomal translocation. 
  
 
 # Algorithm for detecting and classifying single breakend SVs in nanomonsv?
