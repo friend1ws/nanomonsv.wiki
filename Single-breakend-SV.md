@@ -32,7 +32,6 @@ mkdir subscript_postprocess_sbnd
 wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/add_simple_repeat.py
 wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/add_simple_repeat_sbnd.py
 wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/integrate_sbnd.py
-wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/add_annot_sbnd.py
 wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/plot_sbnd_vis.R
 ```
 
