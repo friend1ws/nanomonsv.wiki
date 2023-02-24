@@ -15,7 +15,7 @@ chr6    154151473       +       TTCCATTCCATTAAATTTCATTCCATTCCATTC
 
 Single breakend SVs could be identified even using short-read sequencing data (e.g., by [GRIDSS2](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-021-02423-x)). 
 However, it would be possible to obtain a more extended contig sequence beyond the breakpoint, 
-thus enabling a more precise understanding of the features SVs.
+thus enabling a more precise understanding of the features of SVs.
 
 One limitation of Single breakend SV module is that it requires that at least one of the breakpoints be located in the region of the established reference genome. Even with this method, SVs in which both breakpoints are in highly ambiguous regions (such as centromere sequences) cannot be detected.
 
