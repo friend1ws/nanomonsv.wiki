@@ -5,4 +5,5 @@ Welcome to the nanomonsv additional information!
 * [How to properly filter nanomonsv's result? (for version 0.3.0 or before)](How-to-filter-nanomonsv-result)
 * [Tutorial for nanomonsv](Tutorial)
 * [Single breakend SVs](Single-breakend-SV)
+* [On-classification-of-inserted-sequences](On-classification-of-inserted-sequences)
 
