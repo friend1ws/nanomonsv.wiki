@@ -88,11 +88,11 @@ rm $PWD/bam/COLO829BL/COLO829BL.unsorted.bam
 We prepared a control panel that has been created using the 30 Nanopore sequencing data from the Human Pangenome Reference Consortium, which you can download by the following command:
 ```
 mkdir -p $PWD/control_panel
-wget https://zenodo.org/api/files/5c116b75-6ef0-4445-9fa8-c5989639da5f/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz -O $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz
-tar -xvf $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control.tar.gz -C $PWD/control_panel/
+wget https://zenodo.org/api/files/08b52270-9f9b-47bd-b03d-81f5859d676f/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38.tar.gz -O $PWD/control_panel/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38.tar.gz
+tar -xvf $PWD/control_panel/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38.tar.gz -C $PWD/control_panel/
 ```
 
-This control panel is made by aligning 30 Nanopore sequencing data to the GRCh38 reference genome (obtained from here) with minimap2 version 2.24. When you use these control panels and publish, do not forget to credit to HPRC!
+This control panel is made by aligning 36 Nanopore sequencing data to the GRCh38 reference genome (obtained from here) with minimap2 version 2.24. When you use these control panels and publish, do not forget to credit to HPRC!
 
 ## parse stage
 
@@ -150,7 +150,7 @@ singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
     --processes 8 \
     --single_bnd \
     --use_racon \
-    --control_panel_prefix $PWD/control_panel/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control/hprc_year1_data_freeze_nanopore_minimap2_2_24_merge_control
+    --control_panel_prefix $PWD/control_panel/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38
 ```
 
 After successful execution, you will be able to find the result file names as `$PWD/output/COLO829/COLO829.nanomonsv.result.txt`.
