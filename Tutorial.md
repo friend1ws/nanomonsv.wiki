@@ -16,7 +16,7 @@ Use the following command to pull the required singularity images.
 mkdir $PWD/image
 singularity pull $PWD/image/sra-tools_3.0.0.sif docker://ncbi/sra-tools:3.0.0
 singularity pull $PWD/image/minimap2_2.17.sif docker://aokad/minimap2:2.17
-singularity pull $PWD/image/nanomonsv_v0.5.0.sif docker://friend1ws/nanomonsv:v0.5.0
+singularity pull $PWD/image/nanomonsv_v0.8.0.sif docker://friend1ws/nanomonsv:v0.8.0
 ```
 
 ### Download reference files
@@ -100,7 +100,7 @@ This step parses all the supporting reads of putative somatic SVs.
 
 COLO829 (1 hour)
 ```
-singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
+singularity exec $PWD/image/nanomonsv_v0.8.0.sif \
   nanomonsv parse \
     $PWD/bam/COLO829/COLO829.bam \
     $PWD/output/COLO829/COLO829
@@ -108,7 +108,7 @@ singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
 
 COLO829BL (1 hour)
 ```
-singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
+singularity exec $PWD/image/nanomonsv_v0.8.0.sif \
   nanomonsv parse \
     $PWD/bam/COLO829BL/COLO829BL.bam \
     $PWD/output/COLO829BL/COLO829BL
@@ -139,7 +139,7 @@ This step gets the SV result from the parsed supporting reads data obtained abov
 
 COLO829BL and COLO829BL (1.5 hours)
 ```
-singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
+singularity exec $PWD/image/nanomonsv_v0.8.0.sif \
   nanomonsv \
     get \
     $PWD/output/COLO829/COLO829 \
@@ -150,31 +150,8 @@ singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
     --processes 8 \
     --single_bnd \
     --use_racon \
-    --control_panel_prefix $PWD/control_panel/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38
-```
-
-After successful execution, you will be able to find the result file names as `$PWD/output/COLO829/COLO829.nanomonsv.result.txt`.
-
-## removing indels within simple repeat
-
-One of the most effective filters is removing insertions and deletions confined in simple repeat regions. For that, the user needs to prepare the bgzip'ed and tabix'ed simple repeat bed file as follows:
-
-```
-wget http://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/simpleRepeat.txt.gz   
-zcat simpleRepeat.txt.gz | cut -f 2-4 | sort -k1,1 -k2,2n -k3,3n > simpleRepeat.bed   
-bgzip -c simpleRepeat.bed > simpleRepeat.bed.gz
-tabix -p bed simpleRepeat.bed.gz 
-```
-
-Then,
-
-```
-wget https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/add_simple_repeat.py
-singularity exec $PWD/image/nanomonsv_v0.5.0.sif \
-  python3 add_simple_repeat.py \
-    $PWD/output/COLO829/COLO829.nanomonsv.result.txt \
-    $PWD/output/COLO829/COLO829.nanomonsv.result.filt.txt \
-    simpleRepeat.bed.gz
+    --control_panel_prefix $PWD/control_panel/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38 \
+    --simple_repeat_bed /nanomonsv/resource/simple_repeats/human_GRCh38_simpleRepeat.bed.gz
 ```
 
 Now, indels confined within simple repeat are labeled as "Simple_repeat" in COLO829.nanomonsv.result.filt.txt file. You can create a file that includes only SVs that passed every filter checks as follows:
