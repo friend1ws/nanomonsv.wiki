@@ -96,7 +96,7 @@ This control panel is made by aligning 36 Nanopore sequencing data to the GRCh38
 
 ### Simple repeat bed file
 
-One of the most effective filters is removing insertions and deletions confined in simple repeat regions. 
+One of the most effective filters is removing insertions and deletions confined in simple repeat regions.  
 We prepared a bgzip'ed and tabix'ed simple repeat bed file, which you can download by the following command:
 
 ```
