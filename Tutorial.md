@@ -8,15 +8,15 @@
  - Memory: 40GByte RAM
  - Free space: 500GByte
 
-### Pull singularity images
+### Pull apptainer images
 
-Use the following command to pull the required singularity images.
+Use the following command to pull the required apptainer images.
 
 ```
 mkdir $PWD/image
-singularity pull $PWD/image/sra-tools_3.0.0.sif docker://ncbi/sra-tools:3.0.0
-singularity pull $PWD/image/minimap2_2.17.sif docker://aokad/minimap2:2.17
-singularity pull $PWD/image/nanomonsv_v0.8.0.sif docker://friend1ws/nanomonsv:v0.8.0
+apptainer pull $PWD/image/sra-tools_3.0.0.sif docker://ncbi/sra-tools:3.0.0
+apptainer pull $PWD/image/minimap2_2.17.sif docker://aokad/minimap2:2.17
+apptainer pull $PWD/image/nanomonsv_v0.8.0.sif docker://friend1ws/nanomonsv:v0.8.0
 ```
 
 ### Download reference files
@@ -45,13 +45,13 @@ Use the following command to download sequence data.
 COLO829 (14.5 hours)
 ```
 mkdir -p $PWD/fastq/COLO829
-singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/COLO829 DRR258589
+apptainer exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/COLO829 DRR258589
 ```
 
 COLO829BL (13 hours)
 ```
 mkdir $PWD/fastq/COLO829BL
-singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/COLO829BL DRR258590
+apptainer exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/COLO829BL DRR258590
 ```
 
 Next, alignment with minimap2 and sorting with samtools.
@@ -59,7 +59,7 @@ Next, alignment with minimap2 and sorting with samtools.
 COLO829 (6 hours)
 ```
 mkdir -p $PWD/bam/COLO829/
-singularity exec $PWD/image/minimap2_2.17.sif sh -c \
+apptainer exec $PWD/image/minimap2_2.17.sif sh -c \
   "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829/DRR258589.fastq \
   | samtools view -Shb > $PWD/bam/COLO829/COLO829.unsorted.bam && \
   samtools sort -@ 8 -m 2G $PWD/bam/COLO829/COLO829.unsorted.bam -o $PWD/bam/COLO829/COLO829.bam && \
@@ -69,7 +69,7 @@ singularity exec $PWD/image/minimap2_2.17.sif sh -c \
 COLO829BL (5 hours)
 ```
 mkdir -p $PWD/bam/COLO829BL/
-singularity exec $PWD/image/minimap2_2.17.sif sh -c \
+apptainer exec $PWD/image/minimap2_2.17.sif sh -c \
   "minimap2 -ax map-ont -t 8 -p 0.1 $PWD/reference/Homo_sapiens_assembly38.fasta $PWD/fastq/COLO829BL/DRR258590.fastq \
   | samtools view -Shb > $PWD/bam/COLO829BL/COLO829BL.unsorted.bam && \
   samtools sort -@ 8 -m 2G $PWD/bam/COLO829BL/COLO829BL.unsorted.bam -o $PWD/bam/COLO829BL/COLO829BL.bam && \
@@ -94,13 +94,24 @@ tar -xvf $PWD/control_panel/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24
 
 This control panel is made by aligning 36 Nanopore sequencing data to the GRCh38 reference genome (obtained from here) with minimap2 version 2.24. When you use these control panels and publish, do not forget to credit to HPRC!
 
+### Simple repeat bed file
+
+One of the most effective filters is removing insertions and deletions confined in simple repeat regions. 
+We prepared a bgzip'ed and tabix'ed simple repeat bed file, which you can download by the following command:
+
+```
+mkdir -p $PWD/simple_repeats
+wget https://github.com/friend1ws/nanomonsv/raw/refs/heads/master/resource/simple_repeats/human_GRCh38_simpleRepeat.bed.gz -O $PWD/simple_repeats/human_GRCh38_simpleRepeat.bed.gz
+wget https://github.com/friend1ws/nanomonsv/raw/refs/heads/master/resource/simple_repeats/human_GRCh38_simpleRepeat.bed.gz.tbi -O $PWD/simple_repeats/human_GRCh38_simpleRepeat.bed.gz.tbi
+```
+
 ## parse stage
 
 This step parses all the supporting reads of putative somatic SVs.
 
 COLO829 (1 hour)
 ```
-singularity exec $PWD/image/nanomonsv_v0.8.0.sif \
+apptainer exec $PWD/image/nanomonsv_v0.8.0.sif \
   nanomonsv parse \
     $PWD/bam/COLO829/COLO829.bam \
     $PWD/output/COLO829/COLO829
@@ -108,7 +119,7 @@ singularity exec $PWD/image/nanomonsv_v0.8.0.sif \
 
 COLO829BL (1 hour)
 ```
-singularity exec $PWD/image/nanomonsv_v0.8.0.sif \
+apptainer exec $PWD/image/nanomonsv_v0.8.0.sif \
   nanomonsv parse \
     $PWD/bam/COLO829BL/COLO829BL.bam \
     $PWD/output/COLO829BL/COLO829BL
@@ -139,7 +150,7 @@ This step gets the SV result from the parsed supporting reads data obtained abov
 
 COLO829BL and COLO829BL (1.5 hours)
 ```
-singularity exec $PWD/image/nanomonsv_v0.8.0.sif \
+apptainer exec $PWD/image/nanomonsv_v0.8.0.sif \
   nanomonsv \
     get \
     $PWD/output/COLO829/COLO829 \
@@ -151,7 +162,7 @@ singularity exec $PWD/image/nanomonsv_v0.8.0.sif \
     --single_bnd \
     --use_racon \
     --control_panel_prefix $PWD/control_panel/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38/hprc_year1_data_freeze_nanopore_guppy4_minimap2_2_24_merge_control_GRCh38 \
-    --simple_repeat_bed /nanomonsv/resource/simple_repeats/human_GRCh38_simpleRepeat.bed.gz
+    --simple_repeat_bed $PWD/simple_repeats/human_GRCh38_simpleRepeat.bed.gz
 ```
 
 Now, indels confined within simple repeat are labeled as "Simple_repeat" in COLO829.nanomonsv.result.filt.txt file. You can create a file that includes only SVs that passed every filter checks as follows:
