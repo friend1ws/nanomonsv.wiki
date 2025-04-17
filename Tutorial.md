@@ -147,7 +147,6 @@ $PWD/output/
     ├── COLO829BL.insertion.sorted.bed.gz.tbi
     ├── COLO829BL.rearrangement.sorted.bedpe.gz
     └── COLO829BL.rearrangement.sorted.bedpe.gz.tbi
-
 ```
 
 ## get stage
