@@ -170,9 +170,9 @@ apptainer exec $PWD/image/nanomonsv_v0.8.0.sif \
     --simple_repeat_bed $PWD/simple_repeats/human_GRCh38_simpleRepeat.bed.gz
 ```
 
-Now, indels confined within simple repeat are labeled as "Simple_repeat" in COLO829.nanomonsv.result.filt.txt file. You can create a file that includes only SVs that passed every filter checks as follows:
+Now, indels confined within simple repeat are labeled as "Simple_repeat" in COLO829.nanomonsv.result.txt file. You can create a file that includes only SVs that passed every filter checks as follows:
 
 ```
-head -n 1 COLO829.nanomonsv.result.filt.txt > COLO829.nanomonsv.result.filt.pass.txt
-tail -n +2 COLO829.nanomonsv.result.filt.txt | grep PASS >> COLO829.nanomonsv.result.filt.pass.txt
+head -n 1 COLO829.nanomonsv.result.txt > COLO829.nanomonsv.result.pass.txt
+tail -n +2 COLO829.nanomonsv.result.txt | grep PASS >> COLO829.nanomonsv.result.pass.txt
 ```
