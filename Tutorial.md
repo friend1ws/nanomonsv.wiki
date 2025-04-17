@@ -129,19 +129,25 @@ After successful completion, you will find supporting reads stratified by deleti
 
 ```
 $PWD/output/
-    |- COLO829/
-    |   |- COLO829.deletion.sorted.bed.gz
-    |   |- COLO829.insertion.sorted.bed.gz
-    |   |- COLO829.rearrangement.sorted.bedpe.gz
-    |   |- COLO829.bp_info.sorted.bed.gz
-    |   |- COLO829.bp_info.sorted.bed.gz.tbi
-    |
-    |- COLO829BL/
-        |- COLO829BL.deletion.sorted.bed.gz
-        |- {output_prefix}.insertion.sorted.bed.gz
-        |- {output_prefix}.rearrangement.sorted.bedpe.gz
-        |- {output_prefix}.bp_info.sorted.bed.gz
-        |- {output_prefix}.bp_info.sorted.bed.gz.tbi
+├── COLO829
+│   ├── COLO829.bp_info.sorted.bed.gz
+│   ├── COLO829.bp_info.sorted.bed.gz.tbi
+│   ├── COLO829.deletion.sorted.bed.gz
+│   ├── COLO829.deletion.sorted.bed.gz.tbi
+│   ├── COLO829.insertion.sorted.bed.gz
+│   ├── COLO829.insertion.sorted.bed.gz.tbi
+│   ├── COLO829.rearrangement.sorted.bedpe.gz
+│   └── COLO829.rearrangement.sorted.bedpe.gz.tbi
+└── COLO829BL
+    ├── COLO829BL.bp_info.sorted.bed.gz
+    ├── COLO829BL.bp_info.sorted.bed.gz.tbi
+    ├── COLO829BL.deletion.sorted.bed.gz
+    ├── COLO829BL.deletion.sorted.bed.gz.tbi
+    ├── COLO829BL.insertion.sorted.bed.gz
+    ├── COLO829BL.insertion.sorted.bed.gz.tbi
+    ├── COLO829BL.rearrangement.sorted.bedpe.gz
+    └── COLO829BL.rearrangement.sorted.bedpe.gz.tbi
+
 ```
 
 ## get stage
