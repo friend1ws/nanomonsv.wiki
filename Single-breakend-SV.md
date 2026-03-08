@@ -25,43 +25,32 @@ One limitation of Single breakend SV module is that it requires that at least on
 To identify single breakend SVs, please add `--single_bnd` and `--use_racon` options in the get function.
 Please see the [tutorial page](Tutorial#get-stage) for the example. Then, we will obtain the `*.nanomonsv.sbnd.result.txt` result file.
 
-We provided a script ([postprocess_sbnd.sh](https://github.com/friend1ws/nanomonsv/tree/master/misc)) for integrating, classifying, and annotating single breakend SVs. We assume that users already installed [bwa](https://github.com/lh3/bwa) and [RepeatMasker](https://www.repeatmasker.org/). Also, please install [tidyverse](https://www.tidyverse.org/) and [ggrepel](https://ggrepel.slowkow.com/) for R script. 
+We provided a script ([postprocess_sbnd.sh](https://github.com/friend1ws/nanomonsv/tree/master/misc)) for annotating, classifying, and visualizing single breakend SVs. We assume that users already installed [bwa](https://github.com/lh3/bwa) and [RepeatMasker](https://www.repeatmasker.org/). Also, please install [tidyverse](https://www.tidyverse.org/) and [ggrepel](https://ggrepel.slowkow.com/) for R script.
 ```
 wget https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/postprocess_sbnd.sh
-mkdir subscript_postprocess_sbnd
-wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/add_simple_repeat.py
-wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/add_simple_repeat_sbnd.py
-wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/integrate_sbnd.py
-wget -P subscript_postprocess_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_postprocess_sbnd/plot_sbnd_vis.R
+mkdir subscript_sbnd
+wget -P subscript_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_sbnd/annotate_contig.py
+wget -P subscript_sbnd https://raw.githubusercontent.com/friend1ws/nanomonsv/master/misc/subscript_sbnd/plot_contig.R
 ```
 
 In the following, we will describe how to execute this script in the setting of the tutorial page.
-First, please create a bgzip'ed and tabix'ed simple repeat bed file (again, please consult the [tutorial page](Tutorial#removing-indels-within-simple-repeat)). 
 
 ```
-bash postprocess_sbnd.sh $PWD/output/COLO829/COLO829 $PWD/reference/Homo_sapiens_assembly38.fasta simpleRepeat.bed.gz 
+bash postprocess_sbnd.sh $PWD/output/COLO829/COLO829 $PWD/reference/Homo_sapiens_assembly38.fasta
 ```
 
-This script performs the following procedures: 
-1. For each single breakend SV contig sequence, perform alignment to the human reference genome and the annotation results by RepeatMasker.
-1. Classification of single breakend SVs based on the above result. 
-1. Perform `nanomonsv insert_classify` command
-1. Add simple repeat annotation.
+This script performs the following procedures:
+1. For each single breakend SV contig sequence, perform alignment to the human reference genome (BWA) and annotation by RepeatMasker.
+1. Classification of single breakend SVs based on the above results.
 1. Generate visualizations of human genome alignment and RepeatMasker of single breakend SV contig sequences.
 
 We will get the following result files:
-* `*.nanomonsv.annot.proc.result.txt`:The annotation result of canonical SVs. Canonical SVs and LINE1 mediated rearrangement identified by single breakend SV module are included here.
-* `*.nanomonsv.sbnd.annot.proc.result.txt`: The annotation result of single breakend SVs.
-* `*.nanomonsv.sbnd_vis`: Directory including visualizations of human genome alignment and RepeatMasker of single breakend SV contig sequences. 
+* `*.nanomonsv.bwa.txt`: BWA alignment results of single breakend SV contig sequences.
+* `*.nanomonsv.rmsk.txt`: RepeatMasker annotation results of single breakend SV contig sequences.
+* `*.class.txt`: Classification of single breakend SV contigs (Simple_repeat, Satellite, Plain_SV, L1_Mediated_Del, Complex).
+* `*.nanomonsv.sbnd_vis`: Directory including visualizations of human genome alignment and RepeatMasker of single breakend SV contig sequences.
 
-We recommend removing SVs not tagged with PASS. 
-```
-head -n 1 $PWD/output/COLO829/COLO829.nanomonsv.annot.proc.result.txt > $PWD/output/COLO829/COLO829.nanomonsv.annot.proc.pass.result.txt
-tail -n +2 $PWD/output/COLO829/COLO829.nanomonsv.annot.proc.result.txt | grep PASS >> $PWD/output/COLO829/COLO829.nanomonsv.annot.proc.pass.result.txt
-
-head -n 1 $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.result.txt > $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.pass.result.txt
-tail -n +2 $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.result.txt | grep PASS >> $PWD/output/COLO829/COLO829.nanomonsv.sbnd.annot.proc.pass.result.txt
-```
+Note: Since v0.8.2, simple repeat filtering and canonical SV overlap filtering for single breakend SVs are integrated into `nanomonsv get` (via `--simple_repeat_bed` option). The postprocess script now focuses on contig annotation, classification, and visualization.
 
 ## Example of visualizations of single breakend SV contig sequences
 
