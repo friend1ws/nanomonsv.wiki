@@ -1,36 +1,54 @@
-## The rationale for filtering
+# Understanding nanomonsv result filtering
 
-From version 0.4.0, nanomonsv get command performs several basic filtering. Here, we describe each filtering items and their rationals. 
+nanomonsv `get` command performs several filters and records the result in the `Is_Filter` column. SVs that pass all filters are labeled `PASS`. Filtered SVs are labeled with one or more filter tags joined by `;`.
 
-1. Apparent SVs that are, in fact, the same as an SV in the other record (Duplicate_with_close_SV)
+## Canonical SV filters
 
-   In this case, the breakpoints of the two structural variations share the same chromosomes and directions, and the positions are close together. These probably represent the same SV, but coming from different sources of supporting read clusters (e.g., cluster consisting of soft-clipping reads, or cluster consisting of deletion represented by CIGAR string). In this case, we remove one of the SVs by the following rules in order of priority from the top:
+These filters are applied to canonical SVs (result.txt). Implemented in `post_proc.py`.
 
-   - The one with the smaller number of supporting reads.
-   - The one with the smaller size of inserted sequences.
-   - The one whose first breakpoint coordinate is smaller.
-   - The one whose second breakpoint coordinate is smaller. 
+### Duplicate_with_close_SV
+Two SVs share the same chromosomes and directions, and the breakpoint positions are close together (within 30 bp by default). These likely represent the same SV detected from different supporting read clusters (e.g., soft-clipping vs CIGAR deletion). The duplicate with fewer supporting reads is removed (not shown in output).
 
-2. When two insertions are close together (Duplicate_with_close_insertion)
+### Duplicate_with_insertion
+A non-insertion SV is part of a larger insertion-type SV. This occurs when the inserted sequence comes from another genomic region (e.g., LINE1 transduction). Around long insertions, alignment tools generate both soft-clipping supporting reads (which become translocation-type SVs) and insertion ('I' in CIGAR) supporting reads. The non-insertion SV is removed (not shown in output).
 
-   In this case, the two insertions are actually coming from the same insertion. Sometimes, the alignment tool can split the insertion into two parts. In many cases, nanomonsv can remove the split insertion in the later filtering step. However, occasionally, it seems that nanomonsv sometimes calls both the genuine insertion and the part of the split insertion. Therefore, we filter one insertion with a shorter insert sequence length when two insertions in close proximity are called.
+### Duplicate_with_close_insertion
+Two insertion-type SVs have breakpoints in close proximity (within 60 bp). These likely represent the same insertion split by the aligner. The insertion with the shorter insert sequence is removed (not shown in output).
 
-3. When one non-insertion type SV is part of the other insertion-type SV (Duplicate_with_insertion)
+### Too_small_size
+Deletion or insertion whose size is below the threshold (50 bp by default). nanomonsv focuses on SVs of 50 bp or larger. Smaller SVs are labeled but not removed.
 
-   This type of duplication occurs when the inserted sequence comes from the other genomic regions (such as LINE1 transduction type insertions). Around long insertions, alignment tools generate both the soft-clipping supporting reads (which will be clustered and eventually become non-insertion type SV such as translocation) and insertion ('I' in CIGAR string) supporting reads (which completely cover the inserted sequence within the alignment). 
+### Too_low_VAF
+Variant allele frequency (VAF) is below the threshold (0.05 by default). VAF is calculated as the number of variant supporting reads divided by the total reads (variant + reference) around the breakpoint.
 
-4. Insertions or deletions whose size is too small (Too_small_size)
+### SV_with_decoy
+One or both breakpoints are located in decoy sequences (chromosome name ending with "decoy"). These SVs are typically unreliable.
 
-   Currently, nanomonsv focuses on insertions and deletions whose sizes are 100 or larger. Those that do not meet this threshold are basically filtered out at the beginning of the process. But occasionally, some SVs may remain in the final step. Currently, just in case. we do not remove these SVs but mark them. In the future, we would like to lower the size threshold to 50.
+### Simple_repeat
+Insertion or deletion confined within a simple repeat region. Only applied when `--simple_repeat_bed` is provided. The SV must be an indel type (same chromosome, +/- orientation) and both breakpoints must fall within a simple repeat region (with 30 bp margin).
 
-5. SVs whose allele frequencies are too low (Too_low_VAF)
+## Single breakend SV filters
 
-   In the process of nanomonsv get command, we validate the SV candidates by collecting the reads around the breakpoint of putative SVs and checking whether the putative SV segment sequence (concatenated sequence around the SV breakpoints) exists (then the read is set as a “variant supporting read”) or not (then the read is classified to a “reference read”)  in each read of the tumor and matched control. Variant allele frequencies (VAFs) are measured by the number of variant supporting reads divided by that of the total reads (variant supporting read + reference read). When these VAFs are below the threshold (0.05 by default), then SVs are marked. This method of calculating the VAF may lead to underestimation, especially when one of the cutoff points has higher-order amplification, and we recognize that future improvements may be necessary.
+These filters are applied to single breakend SVs (sbnd.result.txt). Implemented in `post_proc.py`.
 
-6. SVs where one or both breakpoints are located in decoy sequences (SV_with_decoy)
+### Simple_repeat (sbnd)
+The breakpoint is located within a simple repeat region (with 50 bp margin). Only applied when `--simple_repeat_bed` is provided.
 
-   We believe many users use the reference genome that contains the decoy sequences as we do. In these cases, many SVs involving decoy sequences are detected from nanomonsv. However, there is little evidence that these are correct ones, and we currently recommend filtering these out.
-    
+### Canonical_SV_overlap
+The breakpoint of the single breakend SV overlaps with a breakpoint of a canonical SV (within 50 bp). Since the canonical SV already captures this breakpoint, the single breakend SV is redundant.
 
-## About insertions and deletions within simple repeat regions.
-  If we could identify insertions and deletions in simple repeat regions (especially repeat expansion events), it would be extremely nice. However, it seems that those in simple repeat regions are not reliable in our feeling. So, currently, we recommend filtering out them. One way for filtering them is described in [another wiki page]( https://github.com/friend1ws/nanomonsv/wiki/How-to-filter-nanomonsv-result#quickstart)
+## Extracting PASS-only results
+
+To extract only SVs that passed all filters:
+
+```bash
+# Canonical SVs
+head -n 1 sample.nanomonsv.result.txt > sample.nanomonsv.result.pass.txt
+tail -n +2 sample.nanomonsv.result.txt | grep -P '\tPASS$' >> sample.nanomonsv.result.pass.txt
+
+# Single breakend SVs
+head -n 1 sample.nanomonsv.sbnd.result.txt > sample.nanomonsv.sbnd.result.pass.txt
+tail -n +2 sample.nanomonsv.sbnd.result.txt | grep -P '\tPASS$' >> sample.nanomonsv.sbnd.result.pass.txt
+```
+
+Note: Use `grep -P '\tPASS$'` (tab + PASS + end of line) to avoid matching partial strings like "PASS" within other columns.
