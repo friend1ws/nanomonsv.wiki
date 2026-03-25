@@ -16,7 +16,7 @@ Use the following command to pull the required apptainer images.
 mkdir $PWD/image
 apptainer pull $PWD/image/sra-tools_3.0.0.sif docker://ncbi/sra-tools:3.0.0
 apptainer pull $PWD/image/minimap2_2.17.sif docker://aokad/minimap2:2.17
-apptainer pull $PWD/image/nanomonsv_v0.8.0.sif docker://friend1ws/nanomonsv:v0.9.0
+apptainer pull $PWD/image/nanomonsv_0.9.0.sif docker://friend1ws/nanomonsv:0.9.0
 ```
 
 ### Download reference files
@@ -111,7 +111,7 @@ This step parses all the supporting reads of putative somatic SVs.
 
 COLO829 (1 hour)
 ```
-apptainer exec $PWD/image/nanomonsv_v0.9.0.sif \
+apptainer exec $PWD/image/nanomonsv_0.9.0.sif \
   nanomonsv parse \
     $PWD/bam/COLO829/COLO829.bam \
     $PWD/output/COLO829/COLO829
@@ -119,7 +119,7 @@ apptainer exec $PWD/image/nanomonsv_v0.9.0.sif \
 
 COLO829BL (1 hour)
 ```
-apptainer exec $PWD/image/nanomonsv_v0.9.0.sif \
+apptainer exec $PWD/image/nanomonsv_0.9.0.sif \
   nanomonsv parse \
     $PWD/bam/COLO829BL/COLO829BL.bam \
     $PWD/output/COLO829BL/COLO829BL
@@ -155,7 +155,7 @@ This step gets the SV result from the parsed supporting reads data obtained abov
 
 COLO829BL and COLO829BL (1 hour)
 ```
-apptainer exec $PWD/image/nanomonsv_v0.9.0.sif \
+apptainer exec $PWD/image/nanomonsv_0.9.0.sif \
   nanomonsv \
     get \
     $PWD/output/COLO829/COLO829 \
